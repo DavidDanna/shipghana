@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kofi Express · WhatsApp demo</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:"Segoe UI",Helvetica,Arial,sans-serif;background:#d7d2c8;display:flex;justify-content:center}
+.phone{width:100%;max-width:430px;height:100dvh;display:flex;flex-direction:column;background:#efe7dd}
+header{background:#075e54;color:#fff;display:flex;align-items:center;gap:9px;padding:9px 10px}
+.av{width:36px;height:36px;border-radius:50%;background:#f4e4bc;color:#8a2b22;font:bold 14px Georgia,serif;display:flex;align-items:center;justify-content:center;border:2px solid #d9a32b;flex:none}
+header .n{font-weight:600;font-size:15px;white-space:nowrap}header .s{font-size:11.5px;opacity:.85}header .ctl{margin-left:auto;display:flex;gap:5px}
+header button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:14px;padding:6px 9px;font-size:12px;cursor:pointer}
+.note{background:#fff3d6;color:#6b4e0e;font-size:11px;text-align:center;padding:4px}.note a{color:#075e54}
+#chat{flex:1;overflow-y:auto;padding:10px 9px 4px;background:#efe7dd radial-gradient(#e2d8c9 1px,transparent 1px);background-size:18px 18px}
+.m{max-width:84%;padding:7px 9px 4px;border-radius:8px;margin:4px 0;font-size:17px;line-height:1.35;box-shadow:0 1px .5px rgba(0,0,0,.13);white-space:pre-line}
+.b{background:#fff;border-top-left-radius:0}.u{background:#d9fdd3;margin-left:auto;border-top-right-radius:0}
+.t{font-size:10.5px;color:#7d8a90;text-align:right}.u .t:after{content:" ✓✓";color:#53bdeb}
+.m.wide{max-width:94%;width:94%}.grid.one{grid-template-columns:1fr}.grid.one .c{flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 14px;text-align:left;font-size:16px}.grid.one .c .ic{font-size:28px}.grid.one .c small{display:block;font-size:12.5px}
+.c .pic{width:58px;height:58px}.items .feat{grid-column:1/-1;flex-direction:row;justify-content:center;gap:14px;font-size:17px;font-weight:600;border:2px solid #2f74d6}.items .feat .pic{width:76px;height:76px}.items .feat small{display:block;font-weight:normal}.items .gold{background:#fff3d6;border:2px solid #d9a32b}.c small{display:block}
+.pc .pic{width:44px;height:44px}.shot{width:220px;border-radius:6px;display:block}
+.m .pic{width:44px;height:44px;vertical-align:middle}.big .pic{width:52px;height:52px}
+.step{display:block;font-size:11.5px;font-weight:700;color:#1f6b45;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.step i{display:inline-block;width:18px;height:4px;border-radius:2px;background:#d6d0c4;margin-left:3px;vertical-align:middle}.step i.on{background:#1f6b45}
+.big{font-size:34px;line-height:1.1}
+.ex{display:block;font-size:11.5px;color:#9a6b00;font-style:italic}
+.w{max-width:92%;margin:3px 0 8px}.w.done{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid.two{grid-template-columns:1fr 1fr}.grid.four{grid-template-columns:repeat(4,1fr)}
+.c{background:#fff;border:0;border-radius:10px;padding:10px 4px 8px;cursor:pointer;box-shadow:0 1px .5px rgba(0,0,0,.15);font-size:13.5px;color:#111;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
+.c .ic{font-size:34px;line-height:1}.c:active{background:#e7f8ee}
+.yes{background:#1f6b45;color:#fff}.yes small{color:#d6efe0}.c small{font-size:11.5px;color:#667}
+.qty .c{font-size:24px;font-weight:700;padding:14px 0}
+.help{display:flex;gap:6px;margin-top:6px}.help button{flex:1;background:#fff8e6;border:1px solid #ecd59c;border-radius:20px;padding:7px 4px;font-size:13px;color:#6b4e0e;cursor:pointer}
+.card{background:#fff;border-radius:8px;padding:6px}
+.share{display:flex;gap:8px;align-items:center;background:#f0f2f5;border-radius:6px;padding:8px;font-size:14px}.map{width:100%;height:92px;border-radius:6px;background:linear-gradient(135deg,#dfe9d8 25%,#e9efe2 25% 50%,#dfe9d8 50% 75%,#e9efe2 75%);background-size:24px 24px;position:relative}.map:after{content:"📍";position:absolute;left:46%;top:24%;font-size:28px}
+.vc{display:flex;gap:9px;align-items:center}.vc .ph{width:40px;height:40px;border-radius:50%;background:#cfd8dc;display:flex;align-items:center;justify-content:center;font-size:22px}
+.pc{display:flex;align-items:center;justify-content:center;gap:8px;font-size:34px;padding:6px 0}.pc b{font-size:28px;color:#1f6b45}.pc span{font-size:22px;color:#888}
+.track{display:flex;justify-content:space-between;position:relative;margin:12px 2px 4px}
+.track:before{content:"";position:absolute;left:18px;right:18px;top:19px;height:5px;background:#ddd;border-radius:3px}
+.track:after{content:"";position:absolute;left:18px;top:19px;height:5px;background:#1f6b45;border-radius:3px;width:var(--p)}
+.track div{z-index:1;display:flex;flex-direction:column;align-items:center;width:20%;font-size:11px;color:#777;text-align:center;white-space:normal}
+.track div span{width:42px;height:42px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:22px;border:3px solid #ddd;margin-bottom:3px;filter:grayscale(1);opacity:.6}
+.track .d span{background:#e3f1e8;border-color:#1f6b45;filter:none;opacity:1}.track .d{color:#1f6b45}
+.track .now span{background:#fff3d6;border-color:#d9a32b;box-shadow:0 0 0 4px #f6e2ac;filter:none;opacity:1}.track .now{color:#7a5a10;font-weight:700}
+footer{display:flex;gap:6px;padding:6px 8px 10px;align-items:center}
+#bar{flex:1;background:#fff;border-radius:22px;padding:11px 14px;font-size:14.5px;color:#8696a0;min-height:42px}
+.mic{width:44px;height:44px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+</style></head><body><div class="phone">
+<header><div class="av">KE</div><div><div class="n">Kofi Express</div><div class="s">Business account</div></div><div class="ctl"><button id="mode"></button><button id="play">▶ Play</button><button id="reset">↺</button></div></header>
+<div class="note">DEMO · sample customer, example prices · <a href="index.html">overview</a> · <a href="dashboard.html">dashboard</a></div>
+<div id="chat"></div>
+<footer><div id="bar">Message</div><div class="mic">🎤</div></footer></div>
+<script>
+const q=new URLSearchParams(location.search),NEW=q.get('new')=='1';
+const days=(()=>{const o=[],d=new Date();let k=0;while(o.length<3){k++;const x=new Date(d);x.setDate(d.getDate()+k);if(x.getDay())o.push(x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}return o})();
+const PHOTO=q.get('photo')=='1';const im=n=>`<img class="pic" src="img/${n}.svg" alt="">`;
+const ITEMS={barrel:[im('barrel'),"Blue barrel",180,"The usual drum"],small:[im('small'),"Small box",55,"≈ microwave"],medium:[im('medium'),"Medium box",75,"≈ TV box"],large:[im('large'),"Large box",110,"≈ big suitcase"],bag:[im('bag'),"Bag",40,"rice, sugar etc."],tv:[im('tv'),"TV",95,"in its box"],photo:[im('photo'),"Not sure?",0,"📸 Send a photo"]};
+const SHIPS={"KE-25":["Oct 24","Tema","92% full","Oct 21"],"KE-26":["Nov 14","Tema","60% full","Nov 10"],"KE-27":["Dec 5","Christmas container 🎄","25% full","Dec 1"]};
+const shipOpts=Object.entries(SHIPS).map(([k,v])=>["🚢",`Ship ${v[0]}<small>${v[1]} · ${v[2]}<br>pickup by ${v[3]}</small>`,k]);
+const st={item:'barrel',qty:2};const TOTAL=5;
+const stepTag=n=>`<span class="step">Step ${n} of ${TOTAL} ${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+const S={
+start:NEW?{bot:['<span class="big">👋</span> Akwaaba! Welcome.','What do you want to do?'],kind:'grid two',opts:[["🚚","Book pickup","item"],["📍","Track","trackcode"],["💲","Prices","price"],["📞","Call me","call"]]}
+ :{bot:['<span class="big">👋</span> Welcome back, Auntie Ama!','What do you want to do?'],kind:'grid two',opts:[["🚚","Book pickup","item"],["🔁","Same as last time<small>2 barrels → Kwame</small>","repeat"],["📍","Track my barrels","track"],["📞","Call me","call"]]},
+item:{step:1,bot:['What are you sending?'],kind:'grid items',opts:Object.entries(ITEMS).map(([k,v])=>[v[0],`${v[1]}<small>${v[3]}</small>`,k,k=='barrel'?'feat':k=='photo'?'gold':'']),key:'item',next:'qty'},
+photo:{step:1,bot:['📸 Take a photo of your items.'],kind:'share',share:'photo',next:'est'},
+est:{step:2,bot:['Got it 👍 Checking your items…',`<div class="card"><b>Looks like:</b><div class="pc">${im('large')}<span>×</span>2 <span>+</span> ${im('bag')}<span>×</span>1</div><div class="pc"><span>≈</span><b>$260</b></div><span class="ex">Example estimate. Shipper confirms at pickup.</span></div>`],kind:'grid one',opts:[["✅","Yes, correct","ship","yes"],["✏️","Change","item"],["🤝","Shipper will confirm at pickup","ship"]]},
+ship:{step:3,bot:['🚢 Which ship date?<span class="ex">Sample containers</span>'],kind:'grid one',opts:shipOpts,key:'ship',next:NEW?'loc':'addr'},
+shiprep:{step:3,bot:['🚢 Which ship date?<span class="ex">Sample containers</span>'],kind:'grid one',opts:shipOpts,key:'ship',next:'done'},
+qty:{step:2,bot:[s=>`How many? <span class="big">${ITEMS[s.item][0]}</span>`],kind:'grid four qty',opts:[["","1",1],["","2",2],["","3",3],["","4+",4]],key:'qty',next:'ship'},
+addr:{step:4,bot:['📍 Same address as last time?','<small>14 Oak St, Laurel MD</small>'],kind:'grid two',opts:[["✅","Yes, same","person","yes"],["📍","New place","loc"]]},
+person:{step:4,bot:['👤 Send to the same person?','<b>Kwame · Kumasi</b>'],kind:'grid two',opts:[["✅","Yes, Kwame","confirm","yes"],["👥","Someone else","contact"]]},
+loc:{step:4,bot:['📍 Where do we pick up?','Tap to send your location.'],kind:'share',share:'loc',next:NEW?'contact':'person'},
+contact:{step:4,bot:['👤 Who gets it in Ghana?','Tap to share their contact.'],kind:'share',share:'contact',next:'city'},
+city:{step:4,bot:['🇬🇭 Which city?'],kind:'grid two',opts:[["🏙️","Accra","Accra"],["👑","Kumasi","Kumasi"],["⚓","Takoradi","Takoradi"],["🌾","Tamale","Tamale"],["📍","Other town","Other"]],key:'city',next:'confirm'},
+confirm:{step:5,bot:[s=>{if(s.item=='photo')return `<div class="card"><div class="pc">${im('large')}×2 + ${im('bag')}×1 = <b>$260</b></div><span class="ex">Example estimate, set by shipper</span></div>`;const it=ITEMS[s.item];return `<div class="card"><div class="pc">${it[0]} <span>×</span> ${s.qty} <span>=</span> <b>${'$'+it[2]*s.qty}</b></div><span class="ex">Example price, set by shipper</span></div>`},s=>`🚢 Ships <b>${SHIPS[s.ship][0]}</b>\n🚚 Pickup <b>${days[0]}</b>, morning.`,'OK?'],kind:'grid two',opts:[["✅","Yes, book it","done","yes"],["📅","Other day","pickday"]]},
+pickday:{step:5,bot:['📅 Which day?'],kind:'grid',opts:days.map(d=>["📅",d,"done"])},
+repeat:{bot:['🔁 Same as last time:','🛢️🛢️ 2 barrels\n📍 14 Oak St, Laurel\n👤 Kwame · Kumasi'],kind:'grid two',opts:[["✅","Yes, same","shiprep","yes"],["✏️","Change","item"]]},
+done:{bot:['<span class="big">✅</span> Booked! Code <b>GH-1042</b>',s=>`🚢 Ships ${SHIPS[s.ship||'KE-26'][0]} · 🚚 pickup ${days[0]}`,'💵 Pay: Zelle, Cash App, or cash at pickup.<span class="ex">Example payment options</span>','We remind you the day before. Medaase! 🙏'],kind:'grid two',opts:[["📍","Track my barrels","track"],["🏠","Menu","start"]]},
+trackcode:{bot:['📍 Tap your shipment:'],kind:'grid two',opts:[["🛢️","GH-1042","track"],["📞","Call me","call"]]},
+track:{bot:['📍 Last shipment: 2 barrels <small>(GH-1037)</small>',`<div class="track" style="--p:56%">${[["🚚","Picked up"],["🏭","Warehouse"],["🚢","On the ship"],["🇬🇭","In Ghana"],["🏠","Delivered"]].map((x,i)=>`<div class="${i<2?'d':i==2?'now':''}"><span>${x[0]}</span>${x[1]}</div>`).join('')}</div>`,'🚢 On the water now.\nReaches Tema about <b>Nov 6</b>.'],kind:'grid two',opts:[["📞","Call me","call"],["🏠","Menu","start"]]},
+price:{bot:['💲 Example prices:','🛢️ Barrel $180\n📦 Large box $110\n📦 Medium box $75\n📺 TV $95<span class="ex">Example, set by shipper</span>'],kind:'grid two',opts:[["🚚","Book pickup","item"],["🏠","Menu","start"]]},
+call:{bot:['📞 OK! Kofi will call you soon.','Or send a voice note 🎤 now.'],kind:'grid two',opts:[["🏠","Menu","start"]]}
+};
+const head=PHOTO?["start","item","photo","est","ship"]:["start","item","qty","ship"];
+const demo=head.concat(NEW?["loc","contact","city","confirm","done","track"]:["addr","person","confirm","done","track"]);
+const picks={item:PHOTO?'photo':'barrel',qty:2,city:'Kumasi',ship:'KE-26'};
+const chat=document.getElementById('chat');let cur,pend,playing=false,fast=false,taps=0;
+const now=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const wait=ms=>fast?0:new Promise(r=>setTimeout(r,ms));
+function add(h,c){const d=document.createElement('div');d.className='m '+c+(h.includes('class="track')?' wide':'');d.innerHTML=h+`<div class="t">${now()}</div>`;chat.appendChild(d);chat.scrollTop=1e9}
+async function go(id){cur=id;const s=S[id];let first=true;for(const b of s.bot){await wait(450);add((first&&s.step?stepTag(s.step):'')+(typeof b=='function'?b(st):b),'b');first=false}
+ const w=document.createElement('div');w.className='w';
+ if(s.kind=='share'){const L=s.share=='loc',P=s.share=='photo';w.innerHTML=`<div class="grid two"><button class="c yes"><span class="ic">${P?'📷':L?'📍':'👤'}</span>${P?'Camera':L?'Send my location':'Share contact'}</button><button class="c"><span class="ic">${P?'🖼️':'🎤'}</span>${P?'Gallery':'Voice note'}</button></div>`;
+  w.firstChild.firstChild.onclick=()=>{done(w);add(P?'<img class="shot" src="img/sample-photo.svg" alt="sample photo of boxes and a rice bag">':L?'<div class="map"></div><div class="share">📍 Current location<br><small>Laurel, MD 20707 (sample)</small></div>':'<div class="vc"><div class="ph">👤</div><div><b>Kwame Asante</b><br><small>+233 24 555 0123 (sample)</small></div></div>','u');go(s.next)}}
+ else{w.innerHTML=`<div class="${s.kind}"></div>`;s.opts.forEach(([ic,l,v,cls])=>{const k=document.createElement('button');k.className='c '+(cls||'');k.innerHTML=(ic?`<span class="ic">${ic}</span>`:'')+`<span>${l}</span>`;k.onclick=()=>{done(w);add((ic&&!ic.startsWith('<img')?ic+' ':'')+l.replace(/<small>.*<\/small>/,'').replace('Not sure?','📸 Send a photo'),'u');if(s.key){st[s.key]=v;go(v=='photo'?'photo':s.next)}else go(v)};w.firstChild.appendChild(k)})}
+ if(id!='call'){const h=document.createElement('div');h.className='help';const hasCall=(s.opts||[]).some(o=>o[2]=='call');h.innerHTML='<button>🎤 Send a voice note</button>'+(hasCall?'':'<button>📞 Call me</button>');h.children[0].onclick=()=>{done(w);add('🎤 ▶︎ ━━━━━━ 0:12','u');go('call')};if(!hasCall)h.children[1].onclick=()=>{done(w);add('📞 Call me','u');go('call')};w.appendChild(h)}
+ chat.appendChild(w);chat.scrollTop=1e9;pend=w;if(playing)auto()}
+function done(w){w.classList.add('done');taps++}
+async function auto(){await wait(1000);if(!playing)return;const i=demo.indexOf(cur),nx=demo[i+1];if(!nx){stop();return}
+ const s=S[cur];let b=[...pend.querySelectorAll('.grid .c')];if(s.kind=='share')return b[0].click();
+ const j=s.key?s.opts.findIndex(o=>o[2]==picks[cur]):s.opts.findIndex(o=>o[2]==nx);b[Math.max(j,0)].click()}
+const play=document.getElementById('play');function stop(){playing=false;play.textContent='▶ Play'}
+play.onclick=()=>{playing=!playing;play.textContent=playing?'❚❚ Pause':'▶ Play';if(playing)auto()};
+document.getElementById('reset').onclick=()=>location.href=location.pathname+(NEW?'?new=1':'');
+const mode=document.getElementById('mode');mode.textContent=NEW?'👤 New':'🔁 Returning';mode.title='Switch customer type';
+mode.onclick=()=>location.href=location.pathname+(NEW?'':'?new=1');
+const up=+q.get('upto')||0;
+if(up){fast=true;playing=true;let n=0;const o=auto;auto=async()=>{if(++n>up){stop();fast=false;return}return o()}}
+go('start');
+</script></body></html>

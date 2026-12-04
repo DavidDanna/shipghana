@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kofi Express · WhatsApp demo</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:"Segoe UI",Helvetica,Arial,sans-serif;background:#d7d2c8;display:flex;justify-content:center}
+.phone{width:100%;max-width:430px;height:100dvh;display:flex;flex-direction:column;background:#efe7dd;position:relative}
+header{background:#075e54;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px}
+.av{width:38px;height:38px;border-radius:50%;background:#f4e4bc;color:#8a2b22;font:bold 15px Georgia,serif;display:flex;align-items:center;justify-content:center;border:2px solid #d9a32b}
+header .n{font-weight:600;font-size:16px}header .s{font-size:12px;opacity:.85}header .ctl{margin-left:auto;display:flex;gap:6px}
+header button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:14px;padding:6px 10px;font-size:12px;cursor:pointer}
+.note{background:#fff3d6;color:#6b4e0e;font-size:11px;text-align:center;padding:4px}
+#chat{flex:1;overflow-y:auto;padding:12px 10px 6px;background-color:#efe7dd;background-image:radial-gradient(#e2d8c9 1px,transparent 1px);background-size:18px 18px}
+.day{text-align:center;margin:4px 0 10px}.day span{background:#e1f2fb;color:#4a5a63;font-size:11.5px;padding:4px 10px;border-radius:7px}
+.m{max-width:82%;padding:6px 8px 4px 9px;border-radius:8px;margin:3px 0;font-size:14.5px;line-height:1.38;box-shadow:0 1px .5px rgba(0,0,0,.13);white-space:pre-line;position:relative;animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.b{background:#fff;border-top-left-radius:0}.u{background:#d9fdd3;margin-left:auto;border-top-right-radius:0}
+.t{font-size:10.5px;color:#7d8a90;text-align:right;margin-top:1px}.u .t:after{content:" ✓✓";color:#53bdeb}
+.ex{display:block;font-size:11px;color:#9a6b00;font-style:italic}
+.btns{max-width:82%;display:flex;flex-direction:column;gap:3px;margin:2px 0 6px}
+.btns button{background:#fff;border:0;border-radius:8px;color:#027eb5;font-size:14.5px;padding:9px;cursor:pointer;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+.btns.done{display:none}.btns button:disabled{color:#9fb3bb;cursor:default}.btns button.pick{color:#075e54;font-weight:600}
+.tl{margin:6px 0 2px;padding-left:4px}.tl div{position:relative;padding:0 0 9px 20px;font-size:13.5px;white-space:normal}
+.tl div:before{content:"";position:absolute;left:3px;top:4px;width:9px;height:9px;border-radius:50%;background:#c9c9c9}
+.tl div:after{content:"";position:absolute;left:7px;top:14px;bottom:-2px;width:1px;background:#d0d0d0}.tl div:last-child:after{display:none}
+.tl .d:before{background:#1f6b45}.tl .now:before{background:#d9a32b;box-shadow:0 0 0 3px #f6e2ac}.tl small{color:#7d8a90}
+.typing{background:#fff;width:54px;padding:10px;border-radius:8px;margin:3px 0}.typing i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#9aa;animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.25}}
+footer{display:flex;gap:6px;padding:6px 8px 10px;background:#efe7dd;align-items:center}
+#bar{flex:1;background:#fff;border-radius:22px;padding:11px 14px;font-size:14.5px;color:#8696a0;cursor:pointer;min-height:42px}
+#bar.ready{color:#111;box-shadow:0 0 0 2px #25d366 inset}
+.mic{width:44px;height:44px;border-radius:50%;background:#00a884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.back{position:absolute;bottom:64px;left:10px;font-size:11px;background:#fffc;padding:3px 8px;border-radius:10px;color:#075e54;text-decoration:none}
+</style></head><body><div class="phone">
+<header><div class="av">KE</div><div><div class="n">Kofi Express Shipping</div><div class="s">Business account</div></div><div class="ctl"><button id="play">▶ Play</button><button id="reset">↺</button></div></header>
+<div class="note">DEMO · sample business, example prices only · <a href="index.html">overview</a> · <a href="dashboard.html">dashboard</a></div>
+<div id="chat"><div class="day"><span>TODAY</span></div></div>
+<footer><div id="bar">Message</div><div class="mic">🎤</div></footer></div>
+<script>
+const days=(()=>{const o=[],d=new Date();const f=x=>x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});let k=0;while(o.length<3){k++;const x=new Date(d);x.setDate(d.getDate()+k);if(x.getDay()!==0)o.push(f(x));}return o})();
+const st={};
+// each step: bot messages, then either opts (buttons) or input (typed text, with demo value)
+const S={
+start:{bot:["Akwaaba! 👋 Welcome to Kofi Express Shipping.\nWe pick up barrels and boxes from your home and ship to Ghana.","What would you like to do? Tap a button, or reply with the number.\n🎤 You can also send a voice note and a person will answer."],opts:[["1) Book a pickup","book"],["2) Get a price","price"],["3) Track my shipment","track"],["4) Talk to a person","human"]]},
+book:{bot:["Good. Let's book your pickup. It takes about 2 minutes.\n\nWhat is your full name?"],input:"Auntie Grace Mensah",key:"name",next:"addr"},
+addr:{bot:[s=>`Thank you, ${s.name.split(' ').slice(-2).join(' ')}. 🙏\nWhat is the pickup address with ZIP code?\n(Just type it the way you'd say it.)`],input:"1420 Elm St, Silver Spring MD 20901",key:"addr",next:"what"},
+what:{bot:["What are you sending?"],opts:[["Barrel (blue drum)","Barrel"],["Big box","Big box"],["Medium box","Medium box"],["Something else","Other"]],key:"item",next:"qty"},
+qty:{bot:[s=>`How many ${s.item.toLowerCase()}s?`],opts:[["1","1"],["2","2"],["3","3"],["4 or more","4"]],key:"qty",next:"rname"},
+rname:{bot:["Who will receive it in Ghana? (name)"],input:"Kwame Asante",key:"rname",next:"rphone"},
+rphone:{bot:["Receiver's phone number in Ghana?"],input:"+233 24 555 0123",key:"rphone",next:"city"},
+city:{bot:["Which city in Ghana?"],opts:[["Accra","Accra"],["Kumasi","Kumasi"],["Takoradi","Takoradi"],["Tamale","Tamale"],["Other town","Other"]],key:"city",next:"day"},
+day:{bot:["Which day should we come for pickup?\nThese are the next open days in your area:"],opts:days.map(d=>[d+" · 9am–1pm",d]),key:"day",next:"quote"},
+quote:{bot:[s=>{const r={Barrel:180,"Big box":110,"Medium box":75,Other:0}[s.item];const q=+s.qty;st.total=r*q;return r?`Here is your estimate:\n\n${q} × ${s.item} to ${s.city}  —  $${r} each\nPickup from home: free\n*Estimated total: $${r*q}*<span class="ex">Example rate, set by shipper. Final price confirmed at pickup.</span>`:"We'll confirm the price when we see the item. Usually within 1 hour.";}],opts:[["✅ Confirm booking","confirm"],["✏️ Change something","book"],["Talk to a person","human"]]},
+confirm:{bot:[s=>{st.code="GH-"+(1040+Math.floor(Math.random()*0)+2);return `✅ *Booked!* Your code is *${st.code}*\nKeep this code to track your shipment.\n\n📅 Pickup: ${s.day}, 9am–1pm\n📍 ${s.addr}\n📦 ${s.qty} × ${s.item} → ${s.rname}, ${s.city}`},"How to pay (any one):\n• Zelle: pay@kofiexpress.example\n• Cash App: $KofiExpressDemo\n• Cash at pickup\n<span class=\"ex\">Example payment details for the demo.</span>We'll send a reminder the day before. Medaase! 🙏"],opts:[["3) Track my shipment","track"],["Main menu","start"]]},
+price:{bot:["Example prices to Ghana (door pickup included):\n\n🛢 Barrel: $180\n📦 Big box: $110\n📦 Medium box: $75\n<span class=\"ex\">Example rates, set by shipper.</span>"],opts:[["Book a pickup","book"],["Main menu","start"]]},
+track:{bot:["Please type your booking code.\n(It looks like GH-1042)"],input:"GH-1042",key:"code",next:"status"},
+status:{bot:[s=>`📦 *${s.code.toUpperCase()}* · Container KE-24 · ship to Tema\n<div class="tl">${[["Picked up","Oct 2"],["At warehouse (NJ)","Oct 3"],["Container loaded","Oct 9"],["Departed US","Oct 11"],["Arrived Tema port","est. Nov 6"],["Cleared customs",""],["Ready for delivery / pickup in Ghana",""]].map((x,i)=>`<div class="${i<3?'d':i==3?'d now':''}">${x[0]} <small>${x[1]}</small></div>`).join('')}</div>Your goods are on the water. 🚢 We'll message you when the ship reaches Tema.`],opts:[["Talk to a person","human"],["Main menu","start"]]},
+human:{bot:["No problem. Kofi or Ama will call or message you shortly. ☎️\nOffice hours: Mon–Sat, 8am–7pm ET.\n\nYou can leave a voice note now if you like."],opts:[["Main menu","start"]]}
+};
+const demo=["start","book","addr","what","qty","rname","rphone","city","day","quote","confirm","track","status"];
+const chat=document.getElementById('chat'),bar=document.getElementById('bar');
+let cur=null,playing=false,fast=false,pending=null;
+const now=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const wait=ms=>fast?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+function add(html,cls){const d=document.createElement('div');d.className='m '+cls;if(fast)d.style.animation='none';d.innerHTML=html.replace(/\*(.+?)\*/g,'<b>$1</b>')+`<div class="t">${now()}</div>`;chat.appendChild(d);chat.scrollTop=1e9;return d}
+async function go(id){cur=id;const s=S[id];for(const b of s.bot){if(!fast){const t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';chat.appendChild(t);chat.scrollTop=1e9;await wait(650);t.remove();}add(typeof b=='function'?b(st):b,'b');await wait(250)}
+ if(s.opts){const w=document.createElement('div');w.className='btns';s.opts.forEach(([l,v])=>{const k=document.createElement('button');k.textContent=l;k.onclick=()=>choose(w,k,l,v);w.appendChild(k)});chat.appendChild(w);chat.scrollTop=1e9;pending=w}
+ else{bar.textContent='Tap to send: “'+s.input+'”';bar.classList.add('ready');pending='input'}
+ if(playing)autoStep()}
+function choose(w,k,l,v){[...w.children].forEach(b=>b.disabled=true);k.classList.add('pick');w.classList.add('done');pending=null;add(l,'u');const s=S[cur];
+ if(s.key){st[s.key]=v;return go(s.next)}return go(v)}
+function send(){if(pending!=='input')return;const s=S[cur];pending=null;bar.textContent='Message';bar.classList.remove('ready');add(s.input,'u');st[s.key]=s.input;go(s.next)}
+bar.onclick=send;
+async function autoStep(){await wait(900);if(!playing)return;if(pending==='input')return send();if(pending){const i=demo.indexOf(cur),nx=demo[i+1];let btn=[...pending.children].find(b=>S[cur].opts.find(o=>o[0]==b.textContent)[1]==nx)||pending.children[0];if(cur=='status'){playing=false;play.textContent='▶ Play';return}btn.click()}}
+const play=document.getElementById('play');
+play.onclick=()=>{playing=!playing;play.textContent=playing?'❚❚ Pause':'▶ Play';if(playing)autoStep()};
+document.getElementById('reset').onclick=()=>location.href=location.pathname;
+// ?upto=N fast-forwards N demo replies (for screenshots)
+const up=+new URLSearchParams(location.search).get('upto')||0;
+(async()=>{if(up){fast=true;playing=true;let n=0;const orig=autoStep;autoStep=async()=>{if(++n>up){playing=false;fast=false;autoStep=orig;return}return orig()};}go('start')})();
+</script></body></html>

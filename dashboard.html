@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kofi Express · Shipper dashboard</title><link rel="stylesheet" href="style.css">
+<style>
+.top{display:flex;align-items:center;gap:14px;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top h1{font:normal 22px Georgia,serif;margin:0}.top nav{margin-left:auto;font-size:14px}.top nav a{margin-left:14px}
+.wrap{display:grid;grid-template-columns:1fr 340px;gap:20px;padding:20px 24px;max-width:1400px;margin:0 auto}
+.sum{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.k{background:#fff;border:1px solid var(--line);padding:12px 14px}.k b{display:block;font:600 26px Georgia,serif}.k span{font-size:12px;color:#6d655a;text-transform:uppercase;letter-spacing:.05em}.k.r b{color:var(--red)}
+h2{font:normal 18px Georgia,serif;margin:0 0 8px;border-bottom:2px solid var(--gold);display:inline-block;padding-bottom:2px}
+.dayh{font-weight:600;margin:16px 0 6px;font-size:14px}.zone{font-size:12px;color:#6d655a;margin:8px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+table{width:100%;table-layout:fixed;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:13.5px}
+td,th{padding:7px 9px;border-bottom:1px solid #f0e9dc;text-align:left;vertical-align:top}th{font-size:11px;text-transform:uppercase;color:#6d655a;font-weight:600;background:#fbf8f2}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--green);font-weight:600}
+.p{font-size:11.5px;padding:2px 7px;border-radius:10px;white-space:nowrap}.paid{background:#e3f1e8;color:#1f6b45}.unpaid{background:#fbe5e2;color:#9b2a22}.part{background:#fdf1d3;color:#7a5a10}
+.side>div{background:#fff;border:1px solid var(--line);padding:14px;margin-bottom:14px}
+.ct{margin:10px 0 14px}.ct .h{display:flex;justify-content:space-between;font-size:13.5px}.bar{height:12px;background:#efe8da;margin:6px 0;display:flex}.bar i{display:block;height:100%}
+.ct small{color:#6d655a;font-size:12px}
+button.send{width:100%;background:var(--green);color:#fff;border:0;padding:10px;font-size:14px;cursor:pointer;margin-top:4px}
+.tpl{display:none;background:#d9fdd3;border-radius:8px;padding:10px;font-size:13.5px;white-space:pre-line;margin-top:10px;line-height:1.4}.tpl.on{display:block}
+.tpl em{display:block;font-size:11.5px;color:#4b6b55;margin-top:6px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.sum{grid-template-columns:repeat(2,1fr)}table{font-size:12.5px}.hide-m{display:none}}
+.q{margin-bottom:22px}#queue{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.qi{background:#fff;border:1px solid var(--line);display:flex;flex-direction:column}.qi img{width:100%;height:120px;object-fit:cover;background:#e8dcc6}.qi div{padding:9px 10px;font-size:13px;line-height:1.4}
+.qi .act{display:flex;gap:6px;padding:0 10px 10px}.qi button{flex:1;padding:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px}.qi .ap{background:var(--green);color:#fff;border-color:var(--green)}
+.qi.ok{opacity:.65}.qi.ok .act{display:none}
+@media(max-width:900px){#queue{grid-template-columns:1fr}}
+</style></head><body><div class="kente"></div>
+<div class="top"><h1>Kofi Express · Pickups</h1><span class="tag">Sample data · fake names &amp; addresses</span><nav><a href="index.html">Overview</a><a href="whatsapp.html">WhatsApp view</a></nav></div>
+<div class="wrap">
+<div class="sum" id="sum"></div>
+<section><div class="q"><h2>Photo estimates to review</h2> <span class="tag">sample</span><div id="queue"></div></div><h2>Pickups by day, grouped by route</h2><div id="list"></div></section>
+<aside class="side"><div><h2>Status update</h2><select id="sel" style="width:100%;padding:7px;margin:6px 0"></select><select id="stat" style="width:100%;padding:7px;margin-bottom:6px"><option>Container loaded</option><option>Departed US</option><option selected>Arrived Tema port</option><option>Cleared customs</option><option>Ready for delivery/pickup in Ghana</option></select>
+<button class="send" id="send">Send status update to all customers in this container</button><div class="tpl" id="tpl"></div></div><div><h2>Containers</h2><div id="cts"></div></div>
+</aside>
+</div>
+<script>
+const B=[
+["GH-1042","Thu Oct 15","Silver Spring / Takoma (MD 209xx)","Grace Mensah","1420 Elm St, Silver Spring MD 20901","2 Barrel","Kwame Asante · Accra","paid","KE-25"],
+["GH-1043","Thu Oct 15","Silver Spring / Takoma (MD 209xx)","Yaw Boateng","88 Sample Ave, Takoma Park MD 20912","1 Barrel, 2 Medium box","Efua Boateng · Kumasi","unpaid","KE-25"],
+["GH-1044","Thu Oct 15","Laurel / Beltsville (MD 207xx)","Abena Owusu","300 Demo Ct, Laurel MD 20707","3 Big box","Kojo Owusu · Takoradi","part","KE-25"],
+["GH-1045","Thu Oct 15","Laurel / Beltsville (MD 207xx)","Joseph Adjei","12 Fake Rd, Beltsville MD 20705","1 Barrel","Akosua Adjei · Accra","paid","KE-25"],
+["GH-1046","Fri Oct 16","Woodbridge / Dale City (VA 221xx)","Comfort Darko","7 Example Ln, Woodbridge VA 22191","2 Barrel, 1 Big box","Nana Darko · Kumasi","unpaid","KE-25"],
+["GH-1047","Fri Oct 16","Alexandria (VA 223xx)","Samuel Ofori","455 Test Blvd, Alexandria VA 22304","1 Medium box","Ama Ofori · Tamale","paid","KE-25"],
+["GH-1048","Sat Oct 17","Newark / Irvington (NJ 071xx)","Esther Ansah","19 Mockup St, Irvington NJ 07111","2 Barrel","Kofi Ansah · Accra","part","KE-26"],
+["GH-1049","Sat Oct 17","Newark / Irvington (NJ 071xx)","Daniel Amoah","5 Placeholder Ave, Newark NJ 07106","4 Big box","Adwoa Amoah · Accra","unpaid","KE-26"],
+["GH-1050","Sat Oct 17","Bronx (NY 104xx)","Vida Quaye","2201 Sample Pkwy, Bronx NY 10467","1 Barrel, 1 Big box","Yaa Quaye · Takoradi","paid","KE-26"],
+["GH-1051","Sat Oct 17","Bronx (NY 104xx)","Isaac Tetteh","610 Demo Ave, Bronx NY 10453","3 Barrel","Esi Tetteh · Other: Ho","unpaid","KE-26"]];
+const price={Barrel:180,"Big box":110,"Medium box":75};
+const amt=it=>it.split(', ').reduce((a,x)=>{const[n,...r]=x.split(' ');return a+n*price[r.join(' ')]},0);
+const cnt=(it,t)=>it.split(', ').reduce((a,x)=>a+(x.includes(t)?+x.split(' ')[0]:0),0);
+let barrels=0,boxes=0,unpaid=0;B.forEach(b=>{barrels+=cnt(b[5],'Barrel');boxes+=cnt(b[5],'box');const a=amt(b[5]);unpaid+=b[7]=='unpaid'?a:b[7]=='part'?a/2:0});
+sum.innerHTML=[["Bookings this week",B.length],["Barrels",barrels],["Boxes",boxes],["Amount unpaid","$"+unpaid.toLocaleString(),"r"]].map(k=>`<div class="k ${k[2]||''}"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+const pl={paid:"Paid",unpaid:"Unpaid",part:"Deposit paid"};let h='',d='',z='';
+B.forEach(b=>{if(b[1]!=d){if(d)h+='</tbody></table>';d=b[1];z='';h+=`<div class="dayh">${d} · ${B.filter(x=>x[1]==d).length} pickups</div>`}
+ if(b[2]!=z){if(z)h+='</tbody></table>';z=b[2];h+=`<div class="zone">Route: ${z}</div><table><colgroup><col style="width:13%"><col style="width:33%"><col style="width:22%"><col class="hide-m" style="width:19%"><col style="width:13%"></colgroup><thead><tr><th>Code</th><th>Customer &amp; address</th><th>Items</th><th class="hide-m">Receiver</th><th>Payment</th></tr></thead><tbody>`}
+ h+=`<tr><td class="code">${b[0]}</td><td><b>${b[3]}</b><br><small>${b[4]}</small></td><td>${b[5]}<br><small>$${amt(b[5])} · ${b[8]}</small></td><td class="hide-m">${b[6]}</td><td><span class="p ${b[7]}">${pl[b[7]]}</span></td></tr>`});
+list.innerHTML=h+'</tbody></table>';
+const C=[["KE-24","Departed US Oct 11","ETA Tema Nov 6",62,30,100,"Sealed · 41 customers"],["KE-25","Ships Oct 24 · Tema","Cutoff Oct 21 · loading at Newark NJ",70,44,null],["KE-26","Ships Nov 14 · Tema","Cutoff Nov 10 · booking open",45,30,null],["KE-27","Ships Dec 5 · Christmas container 🎄","Cutoff Dec 1 · booking open",18,14,null]];
+cts.innerHTML=C.map(c=>`<div class="ct"><div class="h"><b>${c[0]}</b><span>${c[5]||Math.round(c[3]*1+c[4]*.5)}% full</span></div><div class="bar"><i style="width:${c[5]?65:c[3]}%;background:var(--green)"></i><i style="width:${c[5]?35:c[4]*.5}%;background:var(--gold)"></i></div><small>${c[1]} · ${c[2]}<br>${c[6]||`${c[3]} barrels · ${c[4]} boxes`}</small></div>`).join('')+'<small><i style="display:inline-block;width:10px;height:10px;background:var(--green)"></i> barrels &nbsp;<i style="display:inline-block;width:10px;height:10px;background:var(--gold)"></i> boxes (2 boxes ≈ 1 barrel space)</small>';
+sel.innerHTML=C.map(c=>`<option>${c[0]}</option>`).join('');
+document.getElementById('send').onclick=()=>{const c=C.find(x=>x[0]==sel.value);const n=c[6]?41:B.filter(b=>b[8]==c[0]).length;
+ tpl.innerHTML=`Hello {customer name}, good news! 🇬🇭\nYour shipment <b>{booking code}</b> in container ${c[0]} has reached this step:\n<b>✅ ${stat.value}</b>\n\nReply 3 to see the full tracking, or 4 to talk to a person. Medaase!\n<em>Preview only, nothing sent. Would go to ${n} customers in ${c[0]} as an approved WhatsApp template message.</em>`;tpl.classList.add('on')};
+const Q=[["Akua Frimpong · GH-1052","2 large boxes + 1 bag of rice","$260","KE-26","sample-photo"],["Kwesi Badu · GH-1053","1 barrel + 1 TV","$275","KE-26","sample-photo2"],["Mavis Ocran · GH-1054","3 medium boxes","$225","KE-27","sample-photo3"]];
+queue.innerHTML=Q.map((x,i)=>`<div class="qi" id="q${i}"><img src="img/${x[4]}.svg" alt="customer photo (sample)"><div><b>${x[0]}</b><br>Suggested: ${x[1]}<br><b>≈ ${x[2]}</b> · ${x[3]}<br><small>Example estimate · final price at pickup</small></div><div class="act"><button class="ap" onclick="ok(${i},'Approved ✓ sent to customer')">✓ Approve</button><button onclick="ok(${i},'Opened for editing')">✏️ Edit</button></div></div>`).join('');
+function ok(i,t){const e=document.getElementById('q'+i);e.classList.add('ok');e.querySelector('div').insertAdjacentHTML('beforeend',`<br><b style="color:#1f6b45">${t}</b>`)}
+if(location.search.includes("send"))document.getElementById("send").click();
+</script></body></html>
